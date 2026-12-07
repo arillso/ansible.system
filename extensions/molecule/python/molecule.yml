@@ -9,7 +9,7 @@ driver:
 
 platforms:
     - name: python-debian-bookworm
-      image: geerlingguy/docker-debian12-ansible:latest@sha256:3c6f29de33ebcb75659cd29c037eaa5840a70a6a93c60ec701c1e8db822076a9
+      image: geerlingguy/docker-debian12-ansible:latest@sha256:512f415d28ccd0f8adc0fa53f7260aa04586fdf70f67361a6c0019b95f4b43a7
       command: /usr/lib/systemd/systemd
       privileged: true
       pre_build_image: true
@@ -21,7 +21,7 @@ platforms:
           - /run/lock
 
     - name: python-rocky-9
-      image: geerlingguy/docker-rockylinux9-ansible:latest@sha256:a9be9e2ff3a57fd33f2801107095326569002d507e16ed9a463a2156e7d8ac0a
+      image: geerlingguy/docker-rockylinux9-ansible:latest@sha256:bf9cfa0ab99bbb0897a8d281f0b4cbcc8ae2a2cb45dc0913babcbfa9ec261616
       command: /usr/lib/systemd/systemd
       privileged: true
       pre_build_image: true

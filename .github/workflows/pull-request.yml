@@ -94,3 +94,36 @@ jobs:
         uses: arillso/.github/.github/workflows/ai-claude-review.yml@2026-12-05
         secrets:
             CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+    # Single required check: runs the secret scan itself and fails when a job in
+    # `needs` failed or was cancelled. Every job except the Claude review belongs
+    # in `needs`. `always()` on the steps too, or a cancelled run reports green.
+    all-checks:
+        name: All Checks Passed
+        if: always()
+        needs:
+            - ci
+            - molecule
+            - molecule-zram
+            - molecule-tuning
+            - security-secrets
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: Secret scan
+              if: always()
+              uses: arillso/.github/actions/secret-scan@2026-12-11
+
+            - name: Evaluate needs
+              if: always()
+              uses: arillso/.github/actions/needs-gate@2026-12-11
+              with:
+                  needs: ${{ toJSON(needs) }}

@@ -100,7 +100,7 @@ body:
       attributes:
           label: Ansible Version
           description: Output of `ansible --version`
-          placeholder: e.g., ansible [core 2.18.0]
+          placeholder: e.g., ansible [core 2.20.0]
       validations:
           required: true
 

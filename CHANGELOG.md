@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **collection** (breaking): requires ansible-core 2.20 or newer; 2.18 and
+  2.19 are end of life. `requires_ansible`, `requirements.txt` and
+  `min_ansible_version` of all 15 roles move to 2.20.
 - **docs**: every role entry point carries an `examples` block in
   `meta/argument_specs.yml`, so the role pages in the guide show a usage
   example.

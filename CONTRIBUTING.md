@@ -4,7 +4,7 @@ Thank you for your interest in contributing! This document provides guidelines a
 
 ## Prerequisites
 
-- Ansible >= 2.18
+- Ansible >= 2.20
 - Python 3.13, the version CI runs (`requirements.txt` needs at least 3.13)
 - Git
 - Docker (for testing)

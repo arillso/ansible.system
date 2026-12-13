@@ -40,7 +40,7 @@ collections:
       version: ">=2.0.0"
 ```
 
-Requires `ansible-core >= 2.18`. Galaxy installs the dependencies
+Requires `ansible-core >= 2.20`. Galaxy installs the dependencies
 `ansible.posix`, `community.general` and `community.crypto`. The TOML filters
 need Python 3.11+ on the controller, and `to_toml` / `to_nice_toml` also need
 the `tomli-w` package (`pip install tomli-w`).

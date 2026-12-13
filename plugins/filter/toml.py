@@ -2,7 +2,7 @@
 Ansible Filter Plugin for TOML conversion.
 
 This module provides filters for converting between TOML strings and Python objects,
-with support for Python versions before and after 3.11.
+using the built-in tomllib (Python 3.12+ on the controller) for reading.
 """
 
 import tomllib
@@ -157,7 +157,7 @@ class FilterModule:
     - to_nice_toml: Converts Python dictionaries to nicely formatted TOML strings.
 
     Requirements:
-    - Python 3.11+ (uses built-in tomllib) for reading TOML
+    - Python 3.12+ (uses built-in tomllib) for reading TOML
     - tomli-w package for writing TOML
     """
 

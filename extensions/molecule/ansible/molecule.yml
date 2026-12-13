@@ -9,7 +9,7 @@ driver:
 
 platforms:
     - name: ansible-debian-bookworm
-      image: geerlingguy/docker-debian12-ansible:latest@sha256:512f415d28ccd0f8adc0fa53f7260aa04586fdf70f67361a6c0019b95f4b43a7
+      image: geerlingguy/docker-debian12-ansible:latest@sha256:a5e57bb1ff99b2b013d53e15050b646f819f785deb5b66da7382543edd24c24f
       command: /usr/lib/systemd/systemd
       privileged: true
       pre_build_image: true
@@ -21,7 +21,7 @@ platforms:
           - /run/lock
 
     - name: ansible-ubuntu-noble
-      image: geerlingguy/docker-ubuntu2404-ansible:latest@sha256:8de35547f579463b406ebd4bbac9e06d30d6fe5adb44c529582a71f854d639a1
+      image: geerlingguy/docker-ubuntu2404-ansible:latest@sha256:178626f57e1bb38adcf5c16f86c2c6cc48ad104defdac2d1b1fdd2d0fc09e80d
       command: /usr/lib/systemd/systemd
       privileged: true
       pre_build_image: true

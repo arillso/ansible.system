@@ -58,7 +58,7 @@ Fixes #(issue number)
 ### Test Environment
 
 - **OS:** <!-- e.g., Ubuntu 22.04 -->
-- **Ansible Version:** <!-- e.g., 2.18.0 -->
+- **Ansible Version:** <!-- e.g., 2.20.0 -->
 - **Collection Version:** <!-- e.g., 1.0.0 -->
 
 ### Test Steps

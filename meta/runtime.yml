@@ -3,7 +3,7 @@
 # This file defines collection-level metadata and requirements
 
 # Minimum Ansible version required
-requires_ansible: ">=2.18.0"
+requires_ansible: ">=2.20.0"
 
 # Action groups let consumers set module_defaults for all modules at once
 action_groups:

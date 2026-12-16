@@ -6,7 +6,7 @@ This collection ships three complementary test suites:
 | ------------------- | ----------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Unit tests          | `tests/unit/`                 | Plugin code in `plugins/{filter,lookup,modules}` (pure Python). | `pytest` locally; `ansible-test units --docker` in CI (`enable_unit_tests`). |
 | Integration targets | `tests/integration/targets/`  | The custom modules end-to-end against a live host.              | Every push (`enable_integration_tests`).                                     |
-| Molecule scenarios  | `extensions/molecule/<role>/` | Role behaviour against real containers, one scenario per role.  | Manual locally, opt-in matrix in CI.                                         |
+| Molecule scenarios  | `extensions/molecule/<role>/` | Role behaviour against real containers or KVM VMs, per role.    | Manual locally, opt-in matrix in CI.                                         |
 
 The unit suite is the fast gate (sub-second). Integration targets sit in
 between: they run the modules for real via `ansible-test`, but only cover
@@ -116,32 +116,42 @@ extensions/
     ├── ready/                       # Smoke-only converge
     ├── shell/                       # Full converge + verify
     ├── systemd/                     # Full converge + verify (deploys unit + journald drop-in)
-    ├── thermal/                     # Syntax-only (needs real kernel)
-    └── tuning/                      # Syntax-only (needs real kernel)
+    ├── thermal/                     # Syntax-only (needs real thermal hardware)
+    ├── tuning/                      # Full converge + verify in a KVM VM (molecule-qemu)
+    └── zram/                        # Full converge + verify in a KVM VM (molecule-qemu)
 ```
 
 ### Driver and platforms
 
-All scenarios use the `docker` driver with the
-[`geerlingguy/docker-*-ansible`][geerlingguy] systemd-enabled images.
-Each scenario lists its target platforms explicitly. The default matrix is:
+The container-safe scenarios use the `docker` driver with the
+[`geerlingguy/docker-*-ansible`][geerlingguy] systemd-enabled images. The
+kernel-bound scenarios `tuning` and `zram` use the `molecule-qemu` (KVM)
+driver instead, see below. Each scenario lists its target platforms
+explicitly. The default matrix for the docker scenarios is:
 
 - `debian-bookworm` (12)
 - `ubuntu-noble` (24.04)
 - `rocky-9` (EL9)
 
-Container-incompatible work (`tuning`, `thermal`) and
+Kernel-bound work (`tuning`, `zram`), hardware-bound work (`thermal`) and
 kernel-namespace-bound work (`firewall`, `network/netplan`) deviates:
 
 - `firewall` runs **converge + verify in a render-only mode**: the
   nftables template is rendered, then `nft -c` syntax-checks the
   ruleset without loading it into the kernel.
 - `network` covers only the `network_resolv_enabled` path.
-- `tuning` and `thermal` use a `test_sequence` of
-  `dependency → destroy → syntax → create → destroy` — Ansible's
-  `--syntax-check` runs, but converge is skipped. To exercise these
-  fully, run them locally against a VM (e.g. Vagrant + libvirt) by
-  swapping the driver.
+- `tuning` and `zram` run under the `molecule-qemu` driver in a single
+  Ubuntu 22.04 cloud-image VM (`tuning-ubuntu2204`, `zram-ubuntu2204`) and
+  do a full `create → prepare → converge → idempotence → verify`. A KVM
+  guest has a real kernel, so sysctls, swap, THP and the zram device apply
+  for real. In `tuning`, the GRUB cmdline is only written, not asserted
+  (it needs a reboot), and the CPU governor and I/O scheduler mostly no-op
+  on virtual hardware.
+- `thermal` stays on the `docker` driver with a `test_sequence` of
+  `dependency → destroy → syntax → create → destroy`: Ansible's
+  `--syntax-check` runs, but converge is skipped. It was not moved to
+  `molecule-qemu` because a cloud KVM guest has no real thermal hardware.
+  `converge.yml` is kept as a reference for a manual run on a VM.
 
 [geerlingguy]: https://hub.docker.com/u/geerlingguy
 
@@ -161,7 +171,9 @@ ansible-galaxy collection install . --force
 cd extensions
 molecule test -s access
 
-# Run the syntax-only scenario for tuning
+# Run a kernel-bound scenario (tuning, zram) in a KVM VM.
+# Needs QEMU with KVM access (/dev/kvm) on the host; the molecule-qemu
+# driver comes with requirements.txt.
 cd extensions
 molecule test -s tuning
 
@@ -177,8 +189,8 @@ molecule destroy -s access
 
 1. Add a new `- name: …` entry under `platforms:` in the scenario's
    `molecule.yml`.
-2. Use a `geerlingguy/docker-*-ansible:latest` image with systemd
-   support; the standard mounts (`/sys/fs/cgroup`, `tmpfs /run`,
+2. For a docker scenario, use a `geerlingguy/docker-*-ansible:latest`
+   image with systemd support; the standard mounts (`/sys/fs/cgroup`, `tmpfs /run`,
    `cgroupns_mode: host`) are required for any role that touches
    `systemd_unit` or restarts services.
 

@@ -140,9 +140,9 @@ kernel-namespace-bound work (`firewall`, `network/netplan`) deviates:
   nftables template is rendered, then `nft -c` syntax-checks the
   ruleset without loading it into the kernel.
 - `network` covers only the `network_resolv_enabled` path.
-- `tuning` and `zram` run under the `molecule-qemu` driver in a single
-  Ubuntu 22.04 cloud-image VM (`tuning-ubuntu2204`, `zram-ubuntu2204`) and
-  do a full `create → prepare → converge → idempotence → verify`. A KVM
+- `tuning` and `zram` run under the `molecule-qemu` driver, each in its
+  own Ubuntu 22.04 cloud-image VM (`tuning-ubuntu2204`, `zram-ubuntu2204`),
+  and do a full `create → prepare → converge → idempotence → verify`. A KVM
   guest has a real kernel, so sysctls, swap, THP and the zram device apply
   for real. In `tuning`, the GRUB cmdline is only written, not asserted
   (it needs a reboot), and the CPU governor and I/O scheduler mostly no-op
@@ -190,9 +190,9 @@ molecule destroy -s access
 1. Add a new `- name: …` entry under `platforms:` in the scenario's
    `molecule.yml`.
 2. For a docker scenario, use a `geerlingguy/docker-*-ansible:latest`
-   image with systemd support; the standard mounts (`/sys/fs/cgroup`, `tmpfs /run`,
-   `cgroupns_mode: host`) are required for any role that touches
-   `systemd_unit` or restarts services.
+   image with systemd support; the standard mounts (`/sys/fs/cgroup`,
+   `tmpfs /run`, `cgroupns_mode: host`) are required for any role that
+   touches `systemd_unit` or restarts services.
 
 ### Adding a scenario
 

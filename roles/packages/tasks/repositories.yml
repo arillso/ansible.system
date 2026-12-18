@@ -14,7 +14,9 @@
   register: _packages_repos_added
   notify: "packages: update cache"
 
+# cache.yml reads the flag later in this play, so it cannot wait for a handler.
 - name: Set repository change flag
   ansible.builtin.set_fact:
-      packages_repositories_changed: true
-  when: _packages_repos_added is changed
+      packages_repositories_changed: >-
+          {{ packages_repositories_changed | default(false) | bool
+             or _packages_repos_added is changed }}

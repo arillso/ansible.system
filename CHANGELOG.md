@@ -31,6 +31,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   actual default. A unit test fails when a spec default and
   `defaults/main.yml` drift apart.
 
+### Fixed
+
+- **shell**: the `sshd -t` check runs on every run that places the Banner in
+  a drop-in, not only when the drop-in changed. It no longer depends on
+  `when: ... is changed`, which ansible-lint reported as `no-handler` in
+  playbooks that lint the installed collection, and a drop-in left by an
+  aborted run is still checked on the next one.
+- **packages**: `apt_config.yml`, `keys.yml` and `repositories.yml` set the
+  APT change flags from the registered results without
+  `when: ... is changed`, which ansible-lint reported as `no-handler`.
+  `no-handler` is no longer skipped in `.ansible-lint`.
+
 ## [3.0.0] - 2026-11-21
 
 ### Added

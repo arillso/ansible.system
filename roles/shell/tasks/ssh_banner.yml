@@ -83,9 +83,10 @@
       - config
 
 # The drop-in cannot be validated on its own, so check the whole config on
-# every run that uses it. A failure stops the play before any sshd restart
-# handler runs, including those of other roles, and a drop-in left behind by
-# an aborted run is still checked on the next one.
+# every run that uses it. A failure stops the host before pending sshd
+# restart handlers run, including those of other roles, unless
+# force_handlers is set or an earlier flush_handlers already ran them. A
+# drop-in left behind by an aborted run is still checked on the next one.
 - name: "Verify SSH configuration is valid"
   ansible.builtin.command:
       cmd: sshd -t

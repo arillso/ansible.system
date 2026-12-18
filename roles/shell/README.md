@@ -44,7 +44,7 @@ See [`defaults/main.yml`](defaults/main.yml) for the complete list and [the guid
 
 ## Check Mode
 
-This role supports `--check` mode. The single command task (banner generation) is guarded with `check_mode: false` and `changed_when: false`; all other tasks use idempotent template/file modules.
+This role supports `--check` mode. The read-only command tasks (the `sshd -t` check on hosts that use the banner drop-in, and the bash completion hook check) run with `check_mode: false` and `changed_when: false`, so `sshd -t` also runs in check mode; all other tasks use idempotent template/file modules.
 
 ## License
 

@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   validation), the role creates `/run/sshd` on the Debian family when it is
   missing. `sshd -t` failed with "Missing privilege separation directory" on
   hosts where sshd is stopped or socket activated.
+- **access**: before the `sshd -t` validation of `sshd_config`, the role
+  creates `/run/sshd` on the Debian family when it is missing. The validation
+  failed with "Missing privilege separation directory" on hosts where sshd is
+  stopped or socket activated.
 - **packages**: `apt_config.yml`, `keys.yml` and `repositories.yml` set the
   APT change flags from the registered results without
   `when: ... is changed`, which ansible-lint reported as `no-handler`.

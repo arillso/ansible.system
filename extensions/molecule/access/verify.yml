@@ -54,3 +54,17 @@
                 - "'molecule-test' in (_authkeys.content | b64decode)"
                 - "'molecule-second' in (_authkeys.content | b64decode)"
                 - "'molecule-user' in (_authkeys.content | b64decode)"
+
+      # prepare.yml installs sshd and stops it, so the role's `sshd -t`
+      # validation ran without a running sshd.
+      - name: Check the effective sshd configuration
+        ansible.builtin.command: sshd -T
+        register: _sshd_config
+        changed_when: false
+
+      - name: Assert sshd uses the role's configuration
+        ansible.builtin.assert:
+            that:
+                - "'passwordauthentication no' in _sshd_config.stdout_lines"
+                - "'maxauthtries 3' in _sshd_config.stdout_lines"
+            success_msg: "access role deployed a valid sshd_config"

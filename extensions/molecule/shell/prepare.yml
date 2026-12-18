@@ -18,3 +18,38 @@
         ansible.builtin.dnf:
             update_cache: true
         when: ansible_facts['os_family'] == "RedHat"
+
+      # The banner drop-in path and its `sshd -t` check only run when
+      # sshd_config includes sshd_config.d. Install sshd with host keys, then
+      # stop it and remove /run/sshd, as on a host where sshd is stopped or
+      # socket activated: the check must still pass there.
+      - name: Install openssh-server
+        ansible.builtin.package:
+            name: openssh-server
+            state: present
+
+      - name: Generate missing SSH host keys
+        ansible.builtin.command: ssh-keygen -A
+        changed_when: false
+
+      - name: Stop sshd
+        ansible.builtin.systemd_service:
+            name: "{{ item }}"
+            state: stopped
+        loop: "{{ ['ssh.socket', 'ssh'] if ansible_facts['os_family'] == 'Debian' else ['sshd'] }}"
+        failed_when: false
+
+      - name: Remove the sshd runtime directory
+        ansible.builtin.file:
+            path: /run/sshd
+            state: absent
+
+      # Without an Include, the role writes Banner into sshd_config through
+      # lineinfile, whose validate also runs `sshd -t`. Cover that path on
+      # one Debian-family platform.
+      - name: Remove the sshd_config.d Include on Ubuntu
+        ansible.builtin.lineinfile:
+            path: /etc/ssh/sshd_config
+            regexp: '^\s*Include\s'
+            state: absent
+        when: inventory_hostname == 'shell-ubuntu-noble'

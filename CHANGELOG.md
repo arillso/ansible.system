@@ -38,6 +38,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `when: ... is changed`, which ansible-lint reported as `no-handler` in
   playbooks that lint the installed collection, and a drop-in left by an
   aborted run is still checked on the next one.
+- **shell**: before the `sshd -t` checks (drop-in check and `sshd_config`
+  validation), the role creates `/run/sshd` on the Debian family when it is
+  missing. `sshd -t` failed with "Missing privilege separation directory" on
+  hosts where sshd is stopped or socket activated.
 - **packages**: `apt_config.yml`, `keys.yml` and `repositories.yml` set the
   APT change flags from the registered results without
   `when: ... is changed`, which ansible-lint reported as `no-handler`.

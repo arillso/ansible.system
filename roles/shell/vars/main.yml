@@ -35,6 +35,12 @@ _shell_completion_reinstall:
     dnf5: dnf5 -y reinstall bash-completion
     yum: yum -y reinstall bash-completion
 
+# sshd privilege separation directories that live on tmpfs. `sshd -t` fails
+# without them, and they only exist while sshd runs (systemd RuntimeDirectory).
+# Other families ship theirs in the package.
+_shell_sshd_privsep_dirs:
+    Debian: /run/sshd
+
 # Unwanted default MOTD scripts to remove
 _shell_unwanted_motd_scripts:
     - /etc/update-motd.d/10-help-text

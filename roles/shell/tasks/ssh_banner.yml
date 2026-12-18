@@ -48,6 +48,27 @@
       - ssh
       - config
 
+# Created as sshd itself does on start, so both `sshd -t` runs below (the
+# lineinfile validate and the drop-in check) also work while sshd is stopped
+# or socket activated. In check mode only the drop-in check runs `sshd -t`,
+# so the directory is created there only on the drop-in path.
+- name: "Ensure the sshd privilege separation directory exists"
+  ansible.builtin.file:
+      path: "{{ _shell_sshd_privsep_dirs[ansible_facts['os_family']] }}"
+      state: directory
+      owner: root
+      group: root
+      mode: "0755"
+  become: true
+  check_mode: false
+  when:
+      - _shell_sshd_config_stat.stat.exists | default(false)
+      - ansible_facts['os_family'] in _shell_sshd_privsep_dirs
+      - not ansible_check_mode or (_shell_sshd_uses_dropins | default(false) | bool)
+  tags:
+      - ssh
+      - config
+
 - name: "Configure SSH banner drop-in"
   ansible.builtin.copy:
       dest: /etc/ssh/sshd_config.d/50-arillso-shell-banner.conf
@@ -75,7 +96,7 @@
       validate: "sshd -t -f %s"
   become: true
   when:
-      - _shell_sshd_config_stat.stat.exists
+      - _shell_sshd_config_stat.stat.exists | default(false)
       - not (_shell_sshd_uses_dropins | bool)
   notify: "shell: restart ssh"
   tags:
@@ -83,9 +104,10 @@
       - config
 
 # The drop-in cannot be validated on its own, so check the whole config on
-# every run that uses it. A failure stops the play before any sshd restart
-# handler runs, including those of other roles, and a drop-in left behind by
-# an aborted run is still checked on the next one.
+# every run that uses it. A failure stops the host before pending sshd
+# restart handlers run, including those of other roles, unless
+# force_handlers is set or an earlier flush_handlers already ran them. A
+# drop-in left behind by an aborted run is still checked on the next one.
 - name: "Verify SSH configuration is valid"
   ansible.builtin.command:
       cmd: sshd -t

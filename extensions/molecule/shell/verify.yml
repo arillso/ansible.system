@@ -22,24 +22,35 @@
                 - _banner.stat.size > 0
             success_msg: "shell role rendered the /etc/issue.net banner"
 
-      # prepare.yml installs sshd, whose sshd_config includes sshd_config.d
-      # on all three platforms, so the role takes the drop-in path.
+      # prepare.yml installs sshd. Its sshd_config includes sshd_config.d on
+      # Debian and Rocky, so the role takes the drop-in path there; on Ubuntu
+      # prepare.yml removes the Include, so the role edits sshd_config.
       - name: Stat the SSH banner drop-in
         ansible.builtin.stat:
             path: /etc/ssh/sshd_config.d/50-arillso-shell-banner.conf
         register: _banner_dropin
 
-      - name: Check the sshd configuration with the drop-in
+      - name: Read the Banner lines from sshd_config
+        ansible.builtin.command: grep -E '^Banner\s' /etc/ssh/sshd_config
+        register: _banner_line
+        changed_when: false
+        failed_when: false
+
+      - name: Check the effective sshd configuration
         ansible.builtin.command: sshd -T
         register: _sshd_config
         changed_when: false
 
-      - name: Assert sshd uses the banner from the drop-in
+      - name: Assert sshd uses the banner from the expected place
         ansible.builtin.assert:
             that:
-                - _banner_dropin.stat.exists
                 - "'banner /etc/issue.net' in _sshd_config.stdout_lines"
-            success_msg: "shell role set the banner through the sshd drop-in"
+                - >-
+                    (not _banner_dropin.stat.exists
+                     and _banner_line.stdout_lines == ['Banner /etc/issue.net'])
+                    if inventory_hostname == 'shell-ubuntu-noble'
+                    else _banner_dropin.stat.exists
+            success_msg: "shell role set the banner in the drop-in or sshd_config"
 
       # The scenario runs without the facts role, so jq must come from the
       # shell role itself — the MOTD scripts parse every JSON value with it.

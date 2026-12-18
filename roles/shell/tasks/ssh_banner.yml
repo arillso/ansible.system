@@ -50,8 +50,8 @@
 
 # Created as sshd itself does on start, so both `sshd -t` runs below (the
 # lineinfile validate and the drop-in check) also work while sshd is stopped
-# or socket activated. It runs in check mode too, because the drop-in check
-# does.
+# or socket activated. In check mode only the drop-in check runs `sshd -t`,
+# so the directory is created there only on the drop-in path.
 - name: "Ensure the sshd privilege separation directory exists"
   ansible.builtin.file:
       path: "{{ _shell_sshd_privsep_dirs[ansible_facts['os_family']] }}"
@@ -64,10 +64,10 @@
   when:
       - _shell_sshd_config_stat.stat.exists | default(false)
       - ansible_facts['os_family'] in _shell_sshd_privsep_dirs
+      - not ansible_check_mode or (_shell_sshd_uses_dropins | default(false) | bool)
   tags:
       - ssh
       - config
-      - validation
 
 - name: "Configure SSH banner drop-in"
   ansible.builtin.copy:

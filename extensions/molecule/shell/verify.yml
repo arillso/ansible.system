@@ -22,6 +22,25 @@
                 - _banner.stat.size > 0
             success_msg: "shell role rendered the /etc/issue.net banner"
 
+      # prepare.yml installs sshd, whose sshd_config includes sshd_config.d
+      # on all three platforms, so the role takes the drop-in path.
+      - name: Stat the SSH banner drop-in
+        ansible.builtin.stat:
+            path: /etc/ssh/sshd_config.d/50-arillso-shell-banner.conf
+        register: _banner_dropin
+
+      - name: Check the sshd configuration with the drop-in
+        ansible.builtin.command: sshd -T
+        register: _sshd_config
+        changed_when: false
+
+      - name: Assert sshd uses the banner from the drop-in
+        ansible.builtin.assert:
+            that:
+                - _banner_dropin.stat.exists
+                - "'banner /etc/issue.net' in _sshd_config.stdout_lines"
+            success_msg: "shell role set the banner through the sshd drop-in"
+
       # The scenario runs without the facts role, so jq must come from the
       # shell role itself — the MOTD scripts parse every JSON value with it.
       - name: Check jq is installed

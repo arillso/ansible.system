@@ -48,6 +48,27 @@
       - ssh
       - config
 
+# Created as sshd itself does on start, so both `sshd -t` runs below (the
+# lineinfile validate and the drop-in check) also work while sshd is stopped
+# or socket activated. It runs in check mode too, because the drop-in check
+# does.
+- name: "Ensure the sshd privilege separation directory exists"
+  ansible.builtin.file:
+      path: "{{ _shell_sshd_privsep_dirs[ansible_facts['os_family']] }}"
+      state: directory
+      owner: root
+      group: root
+      mode: "0755"
+  become: true
+  check_mode: false
+  when:
+      - _shell_sshd_config_stat.stat.exists | default(false)
+      - ansible_facts['os_family'] in _shell_sshd_privsep_dirs
+  tags:
+      - ssh
+      - config
+      - validation
+
 - name: "Configure SSH banner drop-in"
   ansible.builtin.copy:
       dest: /etc/ssh/sshd_config.d/50-arillso-shell-banner.conf
@@ -75,7 +96,7 @@
       validate: "sshd -t -f %s"
   become: true
   when:
-      - _shell_sshd_config_stat.stat.exists
+      - _shell_sshd_config_stat.stat.exists | default(false)
       - not (_shell_sshd_uses_dropins | bool)
   notify: "shell: restart ssh"
   tags:

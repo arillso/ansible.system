@@ -62,7 +62,9 @@
   become: true
   notify: "packages: update cache"
 
+# cache.yml reads the flag later in this play, so it cannot wait for a handler.
 - name: Track keyring removals in packages_keys_changed
   ansible.builtin.set_fact:
-      packages_keys_changed: true
-  when: _packages_keys_removed is changed
+      packages_keys_changed: >-
+          {{ packages_keys_changed | default(false) | bool
+             or _packages_keys_removed is changed }}

@@ -31,7 +31,9 @@
   register: _packages_apt_conf_files
   notify: "packages: update cache"
 
+# cache.yml reads the flag later in this play, so it cannot wait for a handler.
 - name: Track APT configuration changes
   ansible.builtin.set_fact:
-      packages_apt_conf_changed: true
-  when: _packages_apt_conf_files is changed
+      packages_apt_conf_changed: >-
+          {{ packages_apt_conf_changed | default(false) | bool
+             or _packages_apt_conf_files is changed }}

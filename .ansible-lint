@@ -8,7 +8,6 @@ exclude_paths:
 skip_list:
     - galaxy[version-incorrect]
     - command-instead-of-module
-    - no-handler
     - package-latest
 
 warn_list:

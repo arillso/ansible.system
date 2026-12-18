@@ -57,7 +57,6 @@
       group: root
   become: true
   when: _shell_sshd_uses_dropins | bool
-  register: _shell_banner_dropin
   notify: "shell: restart ssh"
   tags:
       - ssh
@@ -83,16 +82,17 @@
       - ssh
       - config
 
-# The drop-in cannot be validated on its own. A failure here stops the play
-# before the restart handler runs, so sshd is never restarted on a broken
-# config.
+# The drop-in cannot be validated on its own, so check the whole config on
+# every run that uses it. A failure stops the play before any sshd restart
+# handler runs, including those of other roles, and a drop-in left behind by
+# an aborted run is still checked on the next one.
 - name: "Verify SSH configuration is valid"
   ansible.builtin.command:
       cmd: sshd -t
   become: true
   changed_when: false
   check_mode: false
-  when: (_shell_banner_dropin | default({})) is changed
+  when: _shell_sshd_uses_dropins | bool
   tags:
       - ssh
       - validation

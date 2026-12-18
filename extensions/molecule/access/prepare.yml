@@ -1,0 +1,36 @@
+---
+# The geerlingguy/docker-*-ansible images ship with an empty package cache
+# and without sshd. Install sshd with host keys, then stop it and remove
+# /run/sshd, as on a host where sshd is stopped or socket activated: the
+# role's `sshd -t` validation must still pass there.
+- name: Prepare — install and stop sshd
+  hosts: all
+  become: true
+
+  tasks:
+      - name: Update apt cache (Debian family)
+        ansible.builtin.apt:
+            update_cache: true
+            cache_valid_time: 3600
+        when: ansible_facts['os_family'] == "Debian"
+
+      - name: Install openssh-server
+        ansible.builtin.package:
+            name: openssh-server
+            state: present
+
+      - name: Generate missing SSH host keys
+        ansible.builtin.command: ssh-keygen -A
+        changed_when: false
+
+      - name: Stop sshd
+        ansible.builtin.systemd_service:
+            name: "{{ item }}"
+            state: stopped
+        loop: "{{ ['ssh.socket', 'ssh'] if ansible_facts['os_family'] == 'Debian' else ['sshd'] }}"
+        failed_when: false
+
+      - name: Remove the sshd runtime directory
+        ansible.builtin.file:
+            path: /run/sshd
+            state: absent

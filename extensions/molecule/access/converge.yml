@@ -33,7 +33,6 @@
             commands: ["ALL"]
             nopasswd: true
             runas: ALL
-      access_ssh_server_enabled: false
 
   tasks:
       - name: Apply access role

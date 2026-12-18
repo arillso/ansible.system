@@ -13,6 +13,20 @@
           {{ access_ssh_include_dir | length > 0
              and (_access_ssh_include_dir_stat.stat.isdir | default(false)) }}
 
+# Created as sshd itself does on start, so the `sshd -t` validate below also
+# works while sshd is stopped or socket activated.
+- name: Ensure the sshd privilege separation directory exists
+  ansible.builtin.file:
+      path: "{{ _access_sshd_privsep_dirs[ansible_facts['os_family']] }}"
+      state: directory
+      owner: root
+      group: root
+      mode: "0755"
+  become: true
+  when:
+      - access_validate_ssh_config | bool
+      - ansible_facts['os_family'] in _access_sshd_privsep_dirs
+
 - name: Deploy SSH server configuration
   ansible.builtin.template:
       src: etc/ssh/sshd_config.j2
@@ -20,7 +34,7 @@
       owner: root
       group: root
       mode: "0644"
-      validate: "{{ 'sshd -t -f %s' if access_validate_ssh_config else omit }}"
+      validate: "{{ 'sshd -t -f %s' if access_validate_ssh_config | bool else omit }}"
       backup: "{{ access_backup_configs }}"
   become: true
   notify: "access: restart sshd"

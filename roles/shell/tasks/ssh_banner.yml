@@ -92,7 +92,7 @@
   become: true
   changed_when: false
   check_mode: false
-  when: _shell_sshd_uses_dropins | bool
+  when: _shell_sshd_uses_dropins | default(false) | bool
   tags:
       - ssh
       - validation

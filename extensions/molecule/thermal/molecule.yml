@@ -18,7 +18,7 @@ driver:
 
 platforms:
     - name: thermal-debian-bookworm
-      image: geerlingguy/docker-debian12-ansible:latest@sha256:a5e57bb1ff99b2b013d53e15050b646f819f785deb5b66da7382543edd24c24f
+      image: geerlingguy/docker-debian12-ansible:latest@sha256:05173bf02b7089a89f76c12922250d06c9de88f73d267e2ff96fe01173491b53
       command: /usr/lib/systemd/systemd
       privileged: true
       pre_build_image: true

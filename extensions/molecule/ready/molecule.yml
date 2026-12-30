@@ -9,7 +9,7 @@ driver:
 
 platforms:
     - name: ready-debian-bookworm
-      image: geerlingguy/docker-debian12-ansible:latest@sha256:05173bf02b7089a89f76c12922250d06c9de88f73d267e2ff96fe01173491b53
+      image: geerlingguy/docker-debian12-ansible:latest@sha256:f882c7c8bd5ea4650015b9557d94e4f8426a8f69f73aea456786888f7b94570b
       command: /usr/lib/systemd/systemd
       privileged: true
       pre_build_image: true
